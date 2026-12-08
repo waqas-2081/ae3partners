@@ -3,6 +3,8 @@
 body.ae3-menu-open {
   overflow: hidden;
   touch-action: none;
+  /* iOS: position:fixed applied via JS — keep overscroll from revealing page */
+  overscroll-behavior: none;
 }
 
 .ae3-drawer.mobile-side-menu {

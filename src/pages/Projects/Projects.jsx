@@ -48,13 +48,64 @@ function useScrollGridCount(total, resetKey) {
   return { visibleCount, sentinelRef };
 }
 
-function FeaturedWorkVideo({ media, label }) {
+function FeaturedWorkVideo({ media, label, pending = false }) {
   const videoRef = useRef(null);
   const [muted, setMuted] = useState(true);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     setMuted(true);
+    setReady(false);
   }, [media?.src]);
+
+  useEffect(() => {
+    if (!media?.src || media.kind !== 'file') return undefined;
+    const video = videoRef.current;
+    if (!video) return undefined;
+
+    let cancelled = false;
+
+    const revealAndPlay = () => {
+      if (cancelled) return;
+      try {
+        if (video.currentTime > 0.05) video.currentTime = 0;
+      } catch (_) {
+        /* ignore */
+      }
+      setReady(true);
+      video.muted = true;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
+    };
+
+    const onLoadedData = () => revealAndPlay();
+    const onError = () => {
+      if (!cancelled) setReady(false);
+    };
+
+    video.addEventListener('loadeddata', onLoadedData);
+    video.addEventListener('canplay', onLoadedData);
+    video.addEventListener('error', onError);
+
+    // Already buffered (e.g. bfcache) — reveal immediately without waiting for another event.
+    if (video.readyState >= 2) {
+      revealAndPlay();
+    }
+
+    return () => {
+      cancelled = true;
+      video.removeEventListener('loadeddata', onLoadedData);
+      video.removeEventListener('canplay', onLoadedData);
+      video.removeEventListener('error', onError);
+      try {
+        video.pause();
+      } catch (_) {
+        /* ignore */
+      }
+    };
+  }, [media?.src, media?.kind]);
 
   const toggleSound = () => {
     const video = videoRef.current;
@@ -67,7 +118,7 @@ function FeaturedWorkVideo({ media, label }) {
     }
   };
 
-  if (!media?.src) return null;
+  const showMedia = Boolean(media?.src) && !pending;
 
   return (
     <>
@@ -85,11 +136,15 @@ function FeaturedWorkVideo({ media, label }) {
         </div>
       </div>
 
-      <div className="pp-featured-video pp-reveal pp-is-visible">
-        {media.kind === 'embed' ? (
+      <div
+        className={`pp-featured-video pp-reveal pp-is-visible${!showMedia || (media?.kind === 'file' && !ready) ? ' is-loading' : ''}`}
+      >
+        {pending || !showMedia ? (
+          <div className="pp-featured-video__placeholder" aria-hidden="true" />
+        ) : media.kind === 'embed' ? (
           <iframe
             key={media.src}
-            className="pp-featured-video__media pp-featured-video__embed"
+            className="pp-featured-video__media pp-featured-video__embed is-ready"
             src={media.src}
             title={label ? `${label} video` : 'Featured project video'}
             allow="autoplay; fullscreen; picture-in-picture"
@@ -99,17 +154,16 @@ function FeaturedWorkVideo({ media, label }) {
           <video
             key={media.src}
             ref={videoRef}
-            className="pp-featured-video__media"
+            className={`pp-featured-video__media${ready ? ' is-ready' : ' is-pending'}`}
             src={media.src}
-            autoPlay
             muted={muted}
             loop
             playsInline
-            preload="metadata"
+            preload="auto"
             aria-label={label ? `${label} video` : 'Featured project video'}
           />
         )}
-        {media.kind === 'file' ? (
+        {showMedia && media.kind === 'file' && ready ? (
           <button
             type="button"
             className={`pp-featured-video__sound${muted ? '' : ' is-on'}`}
@@ -391,17 +445,30 @@ export default function Projects() {
   }, []);
 
   const featured = useMemo(() => {
+    // Never play the static fallback while categories are still loading —
+    // that was flashing Purissima (project.mp4) before the real Sizzle Reel.
+    if (listLoading) {
+      return { media: null, label: '', pending: true };
+    }
+
     const fallback = { kind: 'file', src: FALLBACK_FEATURED_VIDEO, poster: '' };
-    if (!categories.length) return { media: fallback, label: '' };
+    if (!categories.length) {
+      return { media: fallback, label: '', pending: false };
+    }
+
     const category =
       activeTab === 'all' ? categories[0] : categories.find((cat) => cat.slug === activeTab);
-    if (!category) return { media: fallback, label: '' };
+    if (!category) {
+      return { media: fallback, label: '', pending: false };
+    }
+
     const uploaded = resolvePlayableMedia(category.video, category.video_url);
     return {
       media: uploaded || fallback,
       label: uploaded ? category.name : '',
+      pending: false,
     };
-  }, [activeTab, categories]);
+  }, [activeTab, categories, listLoading]);
 
   useEffect(() => {
     try {
@@ -431,9 +498,10 @@ export default function Projects() {
         <div id="app-content" className="studio-reveal-content">
           <section className="pp-section pp-featured" id="pp-featured">
             <FeaturedWorkVideo
-              key={featured.media?.src || 'featured-pending'}
+              key={featured.media?.src || (featured.pending ? 'featured-loading' : 'featured-empty')}
               media={featured.media}
               label={featured.label}
+              pending={featured.pending}
             />
           </section>
 

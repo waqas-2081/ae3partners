@@ -13,6 +13,40 @@
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
 }
 
+/*
+ * iPhone / mobile: template .header is position:absolute and main.js only
+ * applies sticky for min-width 992px — so the hamburger scrolls away.
+ * Keep the bar fixed on small screens so nav never "drops out".
+ */
+@media (max-width: 992px) {
+  .header.sticky-active {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 1000;
+    background: #fff !important;
+    height: auto !important;
+    padding-top: env(safe-area-inset-top, 0px);
+    box-shadow: 0 2px 16px rgba(15, 23, 42, 0.06);
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+  }
+
+  .header.sticky-active .primary-header {
+    background: #fff !important;
+  }
+
+  .header.sticky-active .ae3-hamburger-btn {
+    position: relative;
+    z-index: 2;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+}
+
 /* Align header content with home gutter */
 .header .primary-header > .container {
   max-width: 100%;

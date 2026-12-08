@@ -25,12 +25,12 @@ const projects = [
   },
   {
     n: '03',
-    img: `${P}/assets/newimages/dublin.png`,
-    title: 'Dublin Transit Center Parking Garage',
-    location: 'Dublin, CA',
-    slug: 'dublin-transit-center-parking-garage-alameda-county-general-services-agency-county-of-alameda-iMew',
+    img: `${P}/assets/newimages/featured-projects/aahrc-street-view.png`,
+    title: 'African-American Holistic Resource Center (AAHRC)',
+    location: 'Berkeley, California',
+    slug: 'african-american-holistic-resource-center-city-of-berkeley-iA48',
     description:
-      'AE3 served as the Designer / Basis of Design Architect for a new ground-up 5 level, 570 space Transit Oriented Parking Garage for Alameda County in Dublin, CA.',
+      'A new $11 million, 6,000 sf LEED Silver neighborhood center in South Berkeley — with community gathering, art, and conferencing spaces, ground and rooftop gardens, and an ancestral stair that leads visitors into a resilience hub for the community.',
   },
 ];
 

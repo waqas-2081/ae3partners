@@ -13,6 +13,31 @@ const NAV_ITEMS = [
   { to: '/contact', label: 'Contact Us', match: '/contact' },
 ];
 
+function lockBodyScroll(lock) {
+  const body = document.body;
+  if (!lock) {
+    const y = Number(body.dataset.ae3ScrollY || 0);
+    body.classList.remove('ae3-menu-open');
+    body.style.position = '';
+    body.style.top = '';
+    body.style.left = '';
+    body.style.right = '';
+    body.style.width = '';
+    delete body.dataset.ae3ScrollY;
+    if (y) window.scrollTo(0, y);
+    return;
+  }
+
+  const y = window.scrollY || window.pageYOffset || 0;
+  body.dataset.ae3ScrollY = String(y);
+  body.classList.add('ae3-menu-open');
+  body.style.position = 'fixed';
+  body.style.top = `-${y}px`;
+  body.style.left = '0';
+  body.style.right = '0';
+  body.style.width = '100%';
+}
+
 export default function MobileSideMenu() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
@@ -22,37 +47,50 @@ export default function MobileSideMenu() {
   }, [pathname]);
 
   useEffect(() => {
-    const onDocClick = (e) => {
-      const toggle = e.target.closest?.('.mobile-side-menu-toggle');
-      if (!toggle) return;
-      e.preventDefault();
-      e.stopPropagation();
-      setOpen((prev) => !prev);
-    };
-
-    document.addEventListener('click', onDocClick, true);
-    return () => document.removeEventListener('click', onDocClick, true);
+    const onToggle = () => setOpen((prev) => !prev);
+    window.addEventListener('ae3:toggle-mobile-menu', onToggle);
+    return () => window.removeEventListener('ae3:toggle-mobile-menu', onToggle);
   }, []);
 
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') setOpen(false);
     };
+    const onPageShow = () => setOpen(false);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        // Recover from iOS bfcache / tab resume leaving a stuck overlay.
+        document.querySelectorAll('.mobile-side-menu-toggle').forEach((btn) => {
+          btn.style.visibility = '';
+          btn.style.opacity = '';
+          btn.style.pointerEvents = '';
+        });
+      }
+    };
+
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    window.addEventListener('pageshow', onPageShow);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('pageshow', onPageShow);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
 
   useEffect(() => {
-    document.body.classList.toggle('ae3-menu-open', open);
+    lockBodyScroll(open);
     document.querySelectorAll('.mobile-side-menu-toggle').forEach((btn) => {
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       btn.classList.toggle('is-open', open);
+      btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     });
     return () => {
-      document.body.classList.remove('ae3-menu-open');
+      lockBodyScroll(false);
       document.querySelectorAll('.mobile-side-menu-toggle').forEach((btn) => {
         btn.setAttribute('aria-expanded', 'false');
         btn.classList.remove('is-open');
+        btn.setAttribute('aria-label', 'Open menu');
       });
     };
   }, [open]);

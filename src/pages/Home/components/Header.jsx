@@ -3,9 +3,13 @@ import { Link, useLocation } from 'react-router-dom';
 import './Header.css';
 
 const P = process.env.PUBLIC_URL || '';
-
-
 const LOGO_SRC = `${P}/assets/newimages/ae3-logo.png`;
+
+function toggleMobileMenu(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  window.dispatchEvent(new CustomEvent('ae3:toggle-mobile-menu'));
+}
 
 export default function Header() {
   const { pathname } = useLocation();
@@ -13,7 +17,7 @@ export default function Header() {
   useEffect(() => {
     // Remove legacy meanmenu wrappers if they already exist in current session.
     document.querySelectorAll('.mean-bar, .mean-push, .mean-nav, .mean-remove').forEach((el) => el.remove());
-  }, []);
+  }, [pathname]);
 
   return (
     <header className="header sticky-active">
@@ -29,9 +33,6 @@ export default function Header() {
               <div className="header-menu-wrap">
                 <div className="mobile-menu-items">
                   <ul>
-                    {/* <li className={pathname === '/' ? 'active' : ''}>
-                      <Link to="/">Home</Link>
-                    </li> */}
                     <li className={pathname.startsWith('/expertise') ? 'active' : ''}>
                       <Link to="/expertise">Expertise</Link>
                     </li>
@@ -41,11 +42,9 @@ export default function Header() {
                     <li className={pathname.startsWith('/our-firm') ? 'active' : ''}>
                       <Link to="/our-firm">Our Firm</Link>
                     </li>
-                
                     <li className={pathname.startsWith('/insights') ? 'active' : ''}>
                       <Link to="/insights">Insights</Link>
                     </li>
-                 
                     <li className={pathname.startsWith('/contact') ? 'active' : ''}>
                       <Link to="/contact">Contact</Link>
                     </li>
@@ -77,6 +76,7 @@ export default function Header() {
                     aria-label="Open menu"
                     aria-expanded="false"
                     aria-controls="ae3-mobile-drawer"
+                    onClick={toggleMobileMenu}
                   >
                     <span aria-hidden="true" />
                     <span aria-hidden="true" />

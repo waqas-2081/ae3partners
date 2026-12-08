@@ -358,6 +358,26 @@
   overflow: hidden;
   background: #0d1520;
   line-height: 0;
+  min-height: clamp(280px, 52vh, 620px);
+}
+
+.projects-page .pp-featured-video__placeholder {
+  display: block;
+  width: 100%;
+  min-height: clamp(280px, 52vh, 620px);
+  max-height: 72vh;
+  background: linear-gradient(110deg, #0d1520 0%, #162338 45%, #0d1520 100%);
+  background-size: 200% 100%;
+  animation: pp-featured-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes pp-featured-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
 }
 
 .projects-page .pp-featured-video__media {
@@ -370,6 +390,18 @@
   object-position: center;
   vertical-align: top;
   border: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.projects-page .pp-featured-video__media.is-pending {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.projects-page .pp-featured-video__media.is-ready {
+  opacity: 1;
+  visibility: visible;
 }
 
 .projects-page .pp-featured-video__embed {

@@ -3,10 +3,141 @@ import { Link, useParams } from 'react-router-dom';
 import Header from '../Home/components/Header';
 import MobileSideMenu from '../Home/components/MobileSideMenu';
 import SiteFooter from '../../components/SiteFooter/SiteFooter';
+import CmsHtml, { hasCmsHtml, sanitizeCmsHtml } from '../../components/CmsHtml';
 import { fetchProjectBySlug, resolvePlayableMedia } from '../../api/projectsApi';
 import { ensureTemplateScriptsLoaded } from '../../template/loadTemplateScripts';
 import './ProjectsPage.css';
 import './ProjectDetailPage.css';
+
+/** Per-project Work-style hero videos (slug → asset). */
+const PROJECT_HERO_VIDEOS = {
+  'legacy-plaza-building-south-central-los-angeles-regional-center-6zHj':
+    `${process.env.PUBLIC_URL || ''}/assets/video/legacy-plaza-sclarc.mp4`,
+  'golden-state-mutual-insurance-building-renovation-south-central-los-angeles-regional-center-hodS':
+    `${process.env.PUBLIC_URL || ''}/assets/video/golden-state-mutual-sclarc.mp4`,
+};
+
+function ProjectHeroVideo({ src, label }) {
+  const videoRef = useRef(null);
+  const [muted, setMuted] = useState(true);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    setMuted(true);
+    setReady(false);
+  }, [src]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !src) return undefined;
+
+    let cancelled = false;
+
+    const revealAndPlay = () => {
+      if (cancelled) return;
+      try {
+        if (video.currentTime > 0.05) video.currentTime = 0;
+      } catch (_) {
+        /* ignore */
+      }
+      setReady(true);
+      video.muted = true;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
+    };
+
+    const onReady = () => revealAndPlay();
+    const onError = () => {
+      if (!cancelled) setReady(false);
+    };
+
+    video.addEventListener('loadeddata', onReady);
+    video.addEventListener('canplay', onReady);
+    video.addEventListener('error', onError);
+    if (video.readyState >= 2) revealAndPlay();
+
+    return () => {
+      cancelled = true;
+      video.removeEventListener('loadeddata', onReady);
+      video.removeEventListener('canplay', onReady);
+      video.removeEventListener('error', onError);
+      try {
+        video.pause();
+      } catch (_) {
+        /* ignore */
+      }
+    };
+  }, [src]);
+
+  const toggleSound = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const nextMuted = !muted;
+    video.muted = nextMuted;
+    setMuted(nextMuted);
+    if (!nextMuted) video.play().catch(() => {});
+  };
+
+  return (
+    <div className={`pd-featured-video${ready ? '' : ' is-loading'}`}>
+      <video
+        key={src}
+        ref={videoRef}
+        className={`pd-featured-video__media${ready ? ' is-ready' : ' is-pending'}`}
+        src={src}
+        muted={muted}
+        loop
+        playsInline
+        preload="auto"
+        aria-label={label || 'Project video'}
+      />
+      {ready ? (
+        <button
+          type="button"
+          className={`pd-featured-video__sound${muted ? '' : ' is-on'}`}
+          onClick={toggleSound}
+          aria-label={muted ? 'Unmute video' : 'Mute video'}
+          aria-pressed={!muted}
+        >
+          {muted ? (
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M4 10v4h3.2L12 18V6L7.2 10H4z"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M16.5 9.5 20 13m0-3.5-3.5 3.5"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M4 10v4h3.2L12 18V6L7.2 10H4z"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M15.2 9.2a4.2 4.2 0 0 1 0 5.6M17.6 7a7 7 0 0 1 0 10"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              />
+            </svg>
+          )}
+          <span>{muted ? 'Sound' : 'Mute'}</span>
+        </button>
+      ) : null}
+    </div>
+  );
+}
 
 /** @deprecated Kept for old bookmarks / redirects */
 export const LIBERATION_PARK_DETAIL_PATH = '/projects/dublin-transit-center-parking-garage';
@@ -348,17 +479,27 @@ function buildGallery(project) {
 function DescriptionBody({ html, fallback }) {
   const content = (html && String(html).trim()) || '';
   if (content) {
+    const safe = sanitizeCmsHtml(content);
+    // CMS sometimes stores escaped tags (&lt;strong&gt;) or wraps text in <p>.
+    // Decode + sanitize so <strong> renders as bold instead of literal text.
+    if (hasCmsHtml(content) || /<\/?[a-z]/i.test(safe)) {
+      return (
+        <div
+          className="pd-showcase__copy pd-reveal pd-is-visible"
+          dangerouslySetInnerHTML={{ __html: safe }}
+        />
+      );
+    }
     return (
-      <div
-        className="pd-showcase__copy pd-reveal pd-is-visible"
-        dangerouslySetInnerHTML={{ __html: content }}
-      />
+      <div className="pd-showcase__copy">
+        <p className="pd-reveal pd-is-visible">{content}</p>
+      </div>
     );
   }
   if (fallback) {
     return (
       <div className="pd-showcase__copy">
-        <p className="pd-reveal pd-is-visible">{fallback}</p>
+        <CmsHtml as="p" className="pd-reveal pd-is-visible" html={fallback} />
       </div>
     );
   }
@@ -504,7 +645,16 @@ export default function ProjectDetailPage() {
     };
   }, [slug]);
 
-  const galleryImages = useMemo(() => buildGallery(project), [project]);
+  const heroVideoSrc = slug ? PROJECT_HERO_VIDEOS[slug] : null;
+  const hasVideoHero = Boolean(heroVideoSrc);
+
+  const galleryImages = useMemo(() => {
+    // Custom hero video projects: keep CMS gallery images, skip gallery videos.
+    if (slug && PROJECT_HERO_VIDEOS[slug]) {
+      return buildGallery(project).filter((item) => item.type !== 'video');
+    }
+    return buildGallery(project);
+  }, [project, slug]);
   const projectSpecs = useMemo(() => buildSpecs(project), [project]);
   const heroImage =
     project?.image || galleryImages.find((item) => item.type !== 'video')?.src || '';
@@ -603,7 +753,21 @@ export default function ProjectDetailPage() {
 
           {!loading && !error && project ? (
             <>
-              <section className="pd-showcase" aria-label="Project overview">
+              {hasVideoHero ? (
+                <section className="pd-showcase pd-showcase--video-only" aria-label="Project video">
+                  <div className="pd-showcase__inner pd-showcase__inner--video">
+                    <ProjectHeroVideo
+                      src={heroVideoSrc}
+                      label={`${project.title || 'Project'} video`}
+                    />
+                  </div>
+                </section>
+              ) : null}
+
+              <section
+                className={`pd-showcase${hasVideoHero ? ' pd-showcase--after-video' : ''}`}
+                aria-label="Project overview"
+              >
                 <div className="pd-showcase__inner">
                   <div className="pd-showcase__grid">
                     <figure className="pd-showcase__media pd-reveal">
@@ -711,10 +875,13 @@ export default function ProjectDetailPage() {
                           Our Projects Gallery
                         </h2>
                       </div>
-                      <p className="pd-gallery-full__lead">
-                        {project.short_description ||
-                          `Images from ${project.title}.`}
-                      </p>
+                      {project.short_description ? (
+                        <CmsHtml as="p" className="pd-gallery-full__lead" html={project.short_description} />
+                      ) : (
+                        <p className="pd-gallery-full__lead">
+                          {`Images from ${project.title}.`}
+                        </p>
+                      )}
                     </div>
 
                     <div className="pd-gallery-full__grid">

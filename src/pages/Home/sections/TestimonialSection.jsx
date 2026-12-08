@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import CmsHtml from '../../../components/CmsHtml';
 import './TestimonialSection.css';
 
 const P = process.env.PUBLIC_URL || '';
@@ -53,7 +54,7 @@ function TestimonialPanel({ carouselRef, reviews, badgeText, summary }) {
           </div>
         </div>
         <div className="right-content">
-          <p>{summary}</p>
+          <CmsHtml as="p" html={summary} />
         </div>
       </div>
       <div className="testi-carousel swiper ae3-testi__carousel" ref={carouselRef}>
@@ -61,7 +62,9 @@ function TestimonialPanel({ carouselRef, reviews, badgeText, summary }) {
           {reviews.map((review) => (
             <div className="swiper-slide" key={`${review.name}-${review.role}`}>
               <div className="testi-item">
-                <p>&ldquo;{review.quote}&rdquo;</p>
+                <p>
+                  &ldquo;<CmsHtml as="span" html={review.quote} />&rdquo;
+                </p>
                 <div className="testi-author">
                   <div className="author-img author-img-google">
                     <i className="fab fa-google" aria-hidden="true" title="Google" />

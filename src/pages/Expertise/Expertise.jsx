@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchExpertiseContent, normalizeAppPath } from '../../api/cmsApi';
 import useSiteSettings from '../../hooks/useSiteSettings';
+import CmsHtml from '../../components/CmsHtml';
+import HSlideCards from '../../components/HSlideCards/HSlideCards';
 import Header from '../Home/components/Header';
 import MobileSideMenu from '../Home/components/MobileSideMenu';
 import SiteFooter from '../../components/SiteFooter/SiteFooter';
@@ -51,6 +53,36 @@ const SERVICES = [
       'With over 10 years of experience managing development projects for a range of clients, we have the capabilities to offer services that range from finding suitable opportunities to providing full scale developer-for-fee services. We serve private equity and institutional investors on a variety of projects.',
     image: `${IMG}/real-estate-acquisitions.jpg`,
     href: '/contact',
+  },
+];
+
+const WHY_FALLBACK_IMAGES = [
+  `${IMG}/architecture-interiors.jpg`,
+  `${IMG}/construction-management.jpg`,
+  `${IMG}/sustainable-design.jpg`,
+  `${IMG}/real-estate-acquisitions.jpg`,
+];
+
+const WHY_FALLBACK_ITEMS = [
+  {
+    title: 'We Are Focused on You',
+    body: "It's all about your needs and required outcomes for your projects. We offer collaborative, ego-free, small firm service with large firm vision and experience to create a tailored approach to make your projects a reality.",
+  },
+  {
+    title: 'Timeless, Attractive & Green Design',
+    body: 'We believe in simple, efficient design that creates places - not just buildings - where people live, work, and play, built with the latest advances in sustainability, zero net energy, and low carbon design.',
+  },
+  {
+    title: 'We Play Well With Others',
+    body: 'From Progressive Design-Build to conventional Design-Bid-Build, to expansive stakeholder engagement and community outreach, our team knows how to collaborate with everyone around the table to achieve exceptional outcomes.',
+  },
+  {
+    title: 'Diverse Designers',
+    body: 'We are one of the largest African-American owned firms in California, and our diverse team reflects the communities in which we design and ensures their voices are reflected in their buildings.',
+  },
+  {
+    title: 'Delivering on Budget & Schedule',
+    body: 'Our blend of architecture and construction management services, coupled with deep experience, allows us to partner closely with clients to develop timely and cost-effective solutions.',
   },
 ];
 
@@ -154,6 +186,47 @@ export default function Expertise() {
 
   const servicesMeta = cms?.services || {};
   const reviewsMeta = cms?.reviews || {};
+  const whyMeta = cms?.why || {};
+
+  const whySlides = useMemo(() => {
+    const introTitle = whyMeta.heading || 'Why Choose AE3?';
+    const introBody =
+      whyMeta.text ||
+      'AE3 Partners is a full service Architecture + Construction Management firm based in San Francisco, providing services throughout California. Our experience and insight in the realms of both architecture and construction management enables us to have a knowledgeable team on every project we pursue.';
+    const introImage = whyMeta.intro_image || WHY_FALLBACK_IMAGES[0];
+
+    const items =
+      Array.isArray(whyMeta.items) && whyMeta.items.length
+        ? whyMeta.items
+        : WHY_FALLBACK_ITEMS;
+
+    const reasonCards = items.map((item, index) => ({
+      id: `why-${index + 1}`,
+      n: item.number || String(index + 1).padStart(2, '0'),
+      title: item.title,
+      body: item.body,
+      image:
+        item.image ||
+        WHY_FALLBACK_IMAGES[(index + 1) % WHY_FALLBACK_IMAGES.length],
+      theme: item.theme || (index % 2 ? 'navy' : 'orange'),
+    }));
+
+    // Mission-style runway: intro card first, then reason cards (renumbered)
+    return [
+      {
+        id: 'why-intro',
+        n: '01',
+        title: introTitle,
+        body: introBody,
+        image: introImage,
+        theme: 'navy',
+      },
+      ...reasonCards.map((card, index) => ({
+        ...card,
+        n: String(index + 2).padStart(2, '0'),
+      })),
+    ];
+  }, [whyMeta]);
 
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
@@ -337,7 +410,7 @@ export default function Expertise() {
                         {service.label}
                       </div>
                       <h3 className="expertise-row__title">{service.title}</h3>
-                      <p className="expertise-row__body">{service.body}</p>
+                      <CmsHtml as="p" className="expertise-row__body" html={service.body} />
                       <Cta className="expertise-row__btn" {...ctaProps}>
                         <span>{service.buttonText || 'Get in Touch'}</span>
                         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -423,6 +496,8 @@ export default function Expertise() {
               </div>
             </div>
           </section>
+
+          <HSlideCards slides={whySlides} label="Why Choose AE3" />
 
           <section className="expertise-cta" aria-label="Start a conversation">
             <div className="expertise-cta__inner">

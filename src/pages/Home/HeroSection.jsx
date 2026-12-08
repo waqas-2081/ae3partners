@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ValuesMotif from './components/ValuesMotif';
 import { normalizeAppPath } from '../../api/cmsApi';
+import CmsHtml from '../../components/CmsHtml';
 import './HeroSection.css';
 
 const P = process.env.PUBLIC_URL || '';
@@ -69,7 +70,7 @@ export default function HeroSection({ data }) {
         <h1 className="ae3h__headline">
           {headline} <span className="ae3h__accent">{accent}</span>
         </h1>
-        <p className="ae3h__sub">{subtext}</p>
+        <CmsHtml as="p" className="ae3h__sub" html={subtext} />
         <ValuesMotif variant="hero" />
         <div className="ae3h__actions">
           <Link to={buttonLink} className="ae3h__btn ae3h__btn--primary">

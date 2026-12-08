@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchStudioContent, normalizeAppPath } from "../../api/cmsApi";
+import CmsHtml from "../../components/CmsHtml";
 import Header from "../Home/components/Header";
 import MobileSideMenu from "../Home/components/MobileSideMenu";
 import SiteFooter from "../../components/SiteFooter/SiteFooter";
@@ -728,7 +729,6 @@ export default function Studio() {
   const leadershipMeta = cms?.leadership || {};
   const teamMeta = cms?.team || {};
   const whyMeta = cms?.why || {};
-
   const perspectiveItems = useMemo(() => {
     const items = cms?.perspectives?.items;
     if (!Array.isArray(items) || !items.length) return PERSPECTIVE_ITEMS;
@@ -972,10 +972,14 @@ export default function Studio() {
                 <h3 className="studio-intro__subheading">
                   {intro.subheading || "Embracing Unique Perspectives"}
                 </h3>
-                <p className="studio-intro__body">
-                  {intro.body ||
-                    "Diversity and inclusion are not just buzzwords they are facts, woven into the ethos of our company. We know the power of differing perspectives on our projects and we welcome everyone's point of view."}
-                </p>
+                <CmsHtml
+                  as="p"
+                  className="studio-intro__body"
+                  html={
+                    intro.body ||
+                    "Diversity and inclusion are not just buzzwords they are facts, woven into the ethos of our company. We know the power of differing perspectives on our projects and we welcome everyone's point of view."
+                  }
+                />
               </div>
             </div>
           </section>
@@ -994,7 +998,7 @@ export default function Studio() {
                     <PerspectiveIcon name={item.icon} />
                   </div>
                   <h3 className="studio-p-card__title">{item.title}</h3>
-                  <p className="studio-p-card__text">{item.body}</p>
+                  <CmsHtml as="p" className="studio-p-card__text" html={item.body} />
                 </article>
               ))}
             </div>
@@ -1027,7 +1031,7 @@ export default function Studio() {
                             {slide.title}
                           </h3>
                         </div>
-                        <p className="studio-hslide__body">{slide.body}</p>
+                        <CmsHtml as="p" className="studio-hslide__body" html={slide.body} />
                       </div>
                       <div className="studio-hslide__media">
                         <img src={slide.image} alt="" loading="lazy" />
@@ -1049,10 +1053,14 @@ export default function Studio() {
                 <h2 className="studio-about__heading">
                   {about.heading || "About Us"}
                 </h2>
-                <p className="studio-about__text">
-                  {about.text ||
-                    "AE3 Partners is a full service Architecture + Construction Management firm based in San Francisco, providing services throughout California. Our experience and insight in the realms of both architecture and construction management enables us to have a knowledgeable team on every project we pursue. This depth of understanding enables us to deliver unique services to our clients."}
-                </p>
+                <CmsHtml
+                  as="p"
+                  className="studio-about__text"
+                  html={
+                    about.text ||
+                    "AE3 Partners is a full service Architecture + Construction Management firm based in San Francisco, providing services throughout California. Our experience and insight in the realms of both architecture and construction management enables us to have a knowledgeable team on every project we pursue. This depth of understanding enables us to deliver unique services to our clients."
+                  }
+                />
               </div>
 
               <div className="studio-about__visual">
@@ -1078,10 +1086,14 @@ export default function Studio() {
               <h2 className="studio-leadership__heading">
                 {leadershipMeta.heading || "Leadership Team"}
               </h2>
-              <p className="studio-leadership__text">
-                {leadershipMeta.text ||
-                  "We wanted to create a workplace where inclusion and transparency were the key elements to our success. With AE3, we've been able to build something special. Our team is our greatest asset and it's because of them that we have succeeded and continue to build strong relationships with our clients and in our communities."}
-              </p>
+              <CmsHtml
+                as="p"
+                className="studio-leadership__text"
+                html={
+                  leadershipMeta.text ||
+                  "We wanted to create a workplace where inclusion and transparency were the key elements to our success. With AE3, we've been able to build something special. Our team is our greatest asset and it's because of them that we have succeeded and continue to build strong relationships with our clients and in our communities."
+                }
+              />
               <p className="studio-leadership__byline-inline">
                 {leadershipMeta.byline ||
                   "Rick L. Dumas and Doug Davis — Founders of AE3"}
@@ -1129,10 +1141,14 @@ export default function Studio() {
                 {teamMeta.heading || "Key"}{" "}
                 <span>{teamMeta.heading_accent || "Team Members"}</span>
               </h2>
-              <p className="studio-team__intro">
-                {teamMeta.intro ||
-                  "Our team is a diverse and creative team of experts in the architectural and construction management industry who bring a wealth of knowledge and experience to every project. We proudly employ an eclectic group of professionals, with roots around the world with a range of perspectives. Our team approaches problems in innovative ways, resulting in creative solutions that may not have been considered otherwise."}
-              </p>
+              <CmsHtml
+                as="p"
+                className="studio-team__intro"
+                html={
+                  teamMeta.intro ||
+                  "Our team is a diverse and creative team of experts in the architectural and construction management industry who bring a wealth of knowledge and experience to every project. We proudly employ an eclectic group of professionals, with roots around the world with a range of perspectives. Our team approaches problems in innovative ways, resulting in creative solutions that may not have been considered otherwise."
+                }
+              />
             </div>
 
             <div className="studio-team__mosaic" aria-label="Team mosaic">
@@ -1157,10 +1173,14 @@ export default function Studio() {
                 <h2 className="studio-why__heading">
                   {whyMeta.heading || "Why Choose AE3?"}
                 </h2>
-                <p className="studio-why__text">
-                  {whyMeta.text ||
-                    "AE3 Partners is a full service Architecture + Construction Management firm based in San Francisco, providing services throughout California. Our experience and insight in the realms of both architecture and construction management enables us to have a knowledgeable team on every project we pursue. This depth of understanding enables us to deliver unique services to our clients."}
-                </p>
+                <CmsHtml
+                  as="p"
+                  className="studio-why__text"
+                  html={
+                    whyMeta.text ||
+                    "AE3 Partners is a full service Architecture + Construction Management firm based in San Francisco, providing services throughout California. Our experience and insight in the realms of both architecture and construction management enables us to have a knowledgeable team on every project we pursue. This depth of understanding enables us to deliver unique services to our clients."
+                  }
+                />
               </div>
 
               <div className="studio-why__accordion">
@@ -1184,7 +1204,7 @@ export default function Studio() {
                         </span>
                       </button>
                       <div className="studio-acc__panel" role="region">
-                        <p>{item.body}</p>
+                        <CmsHtml as="p" html={item.body} />
                       </div>
                     </div>
                   );
@@ -1246,13 +1266,21 @@ export default function Studio() {
                         <div className="studio-career__panel" role="region">
                           <div className="studio-career__panel-inner">
                             {job.body.map((paragraph) => (
-                              <p key={paragraph.slice(0, 48)}>{paragraph}</p>
+                              <CmsHtml
+                                as="p"
+                                key={paragraph.slice(0, 48)}
+                                html={paragraph}
+                              />
                             ))}
 
                             {job.bullets?.length ? (
                               <ul className="studio-career__bullets">
                                 {job.bullets.map((bullet) => (
-                                  <li key={bullet.slice(0, 48)}>{bullet}</li>
+                                  <CmsHtml
+                                    as="li"
+                                    key={bullet.slice(0, 48)}
+                                    html={bullet}
+                                  />
                                 ))}
                               </ul>
                             ) : null}
@@ -1293,8 +1321,13 @@ export default function Studio() {
             </div>
             <div className="studio-team-cta__body">
               <p className="studio-team-cta__text" ref={teamCtaTextRef}>
-                {cta.text ||
-                  "Our team is a diverse and driven group of builders, tradespeople, and leaders who bring a wealth of knowledge and experience to every project. Together, we're united in creating spaces that leave a lasting impact."}
+                <CmsHtml
+                  as="span"
+                  html={
+                    cta.text ||
+                    "Our team is a diverse and driven group of builders, tradespeople, and leaders who bring a wealth of knowledge and experience to every project. Together, we're united in creating spaces that leave a lasting impact."
+                  }
+                />
               </p>
               <div className="studio-team-cta__actions">
                 <CtaPrimaryTag

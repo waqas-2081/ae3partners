@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import CmsHtml from '../../../components/CmsHtml';
 import './CounterSection.css';
 
 const P = process.env.PUBLIC_URL || '';
@@ -191,7 +192,7 @@ export default function CounterSection({ data }) {
                   <span className="icon">+</span>
                 </h3>
                 <h4 className="sub-title">{c.title}</h4>
-                <p>{c.text}</p>
+                <CmsHtml as="p" html={c.text} />
               </div>
             </div>
           ))}

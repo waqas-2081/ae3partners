@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { normalizeAppPath } from '../../../api/cmsApi';
+import CmsHtml from '../../../components/CmsHtml';
 import './ProcessSection.css';
 
 const P = process.env.PUBLIC_URL || '';
@@ -42,7 +43,7 @@ function ProcessCard({ step }) {
         <h3 className="title">
           <span>{step.n}</span>. {step.title}
         </h3>
-        <p>{step.text}</p>
+        <CmsHtml as="p" html={step.text} />
       </div>
       <span className="number" aria-hidden="true">
         {step.n}
@@ -186,7 +187,7 @@ export default function ProcessSection({ data }) {
             </h2>
           </div>
           <div className="process-desc">
-            <p className="mb-0">{description}</p>
+            <CmsHtml as="p" className="mb-0" html={description} />
           </div>
         </div>
 
@@ -213,7 +214,8 @@ export default function ProcessSection({ data }) {
 
         <div className="process-text">
           <h5 className="bottom-text">
-            {bottomText} <Link to={bottomLinkUrl}>{bottomLinkText}</Link>
+            <CmsHtml as="span" html={bottomText} />{' '}
+            <Link to={bottomLinkUrl}>{bottomLinkText}</Link>
           </h5>
         </div>
       </div>

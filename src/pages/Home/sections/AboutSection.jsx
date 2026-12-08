@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { normalizeAppPath } from '../../../api/cmsApi';
+import CmsHtml from '../../../components/CmsHtml';
 import './AboutSection.css';
 
 const P = process.env.PUBLIC_URL || '';
@@ -15,9 +16,11 @@ export default function AboutSection({ data }) {
   const subHeading = data?.sub_heading || 'Who We Are';
   const title = data?.title || 'Trusted Advisors.';
   const titleAccent = data?.title_accent || 'Proven Partners.';
-  const points =
-    Array.isArray(data?.points) && data.points.length
-      ? data.points.map((p) => p.label || p).filter(Boolean)
+  // Respect empty admin list — only use fallback when CMS about data is missing.
+  const points = Array.isArray(data?.points)
+    ? data.points.map((p) => (typeof p === 'string' ? p : p?.label)).filter(Boolean)
+    : data
+      ? []
       : FALLBACK_POINTS;
   const description =
     data?.description ||
@@ -59,15 +62,17 @@ export default function AboutSection({ data }) {
                   {title} <span>{titleAccent}</span>
                 </h2>
               </div>
-              <ul className="about-list">
-                {points.map((label) => (
-                  <li key={label}>
-                    <img src={`${P}/assets/img/icon/about-1.png`} alt="" />
-                    {label}
-                  </li>
-                ))}
-              </ul>
-              <p>{description}</p>
+              {points.length > 0 ? (
+                <ul className="about-list">
+                  {points.map((label) => (
+                    <li key={typeof label === 'string' ? label : String(label)}>
+                      <img src={`${P}/assets/img/icon/about-1.png`} alt="" />
+                      <CmsHtml as="span" html={label} />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <CmsHtml as="p" html={description} />
               <div className="about-btn">
                 <Link to={buttonLink} className="tl-primary-btn white-btn">
                   {buttonText}{' '}
